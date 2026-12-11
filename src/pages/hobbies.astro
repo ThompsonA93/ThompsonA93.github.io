@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FitnessSection from '../features/hobbies/FitnessSection.astro';
+import BooksSection from '../features/hobbies/BooksSection.astro';
+import TravelSection from '../features/hobbies/TravelSection.astro';
+import { getEnrichedBooks } from '../data/hobbies';
+
+const books = await getEnrichedBooks();
+---
+
+<BaseLayout
+  title="Hobbies & Interests | Thomas Auer"
+  description="Training benchmarks, reading notes, and travel map of Thomas Auer."
+  activeRoute="hobbies"
+>
+  <FitnessSection />
+  <BooksSection books={books} />
+  <TravelSection />
+</BaseLayout>

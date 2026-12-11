@@ -1,0 +1,134 @@
+---
+import { skillDomains } from '../../data/profile';
+---
+
+<section class="expertise-section" aria-labelledby="expertise-heading">
+  <div class="section-header">
+    <p class="eyebrow">Capabilities</p>
+    <h2 id="expertise-heading" class="section-title">Core Engineering &amp; Systems Domains</h2>
+  </div>
+
+  <div class="domains-grid">
+    {
+      skillDomains.map((domain) => (
+        <article class="domain-card">
+          <span class="domain-tagline">{domain.tagline}</span>
+          <h3 class="domain-title">{domain.title}</h3>
+          <p class="domain-summary">{domain.summary}</p>
+
+          <ul class="tool-list" aria-label={`${domain.title} technologies`}>
+            {domain.tools.map((tool) => (
+              <li>
+                {tool.url.startsWith('#') ? (
+                  <a href={tool.url} class="tool-pill">
+                    {tool.name}
+                  </a>
+                ) : (
+                  <a
+                    href={tool.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="tool-pill"
+                  >
+                    {tool.name}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .expertise-section {
+    margin-bottom: 3rem;
+  }
+
+  .section-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent-light);
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    letter-spacing: -0.02em;
+  }
+
+  .domains-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .domain-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    transition: border-color 180ms ease;
+  }
+
+  .domain-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .domain-tagline {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .domain-title {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+
+  .domain-summary {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--text-medium);
+    flex: 1;
+  }
+
+  .tool-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .tool-pill {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-decoration: none;
+    color: var(--text-high);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .tool-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent-light);
+    background: var(--accent-soft);
+  }
+</style>

@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfileBio from '../features/profile/ProfileBio.astro';
+import ExpertiseGrid from '../features/profile/ExpertiseGrid.astro';
+import TeachingSection from '../features/profile/TeachingSection.astro';
+---
+
+<BaseLayout
+  title="Profile & Expertise | Thomas Auer"
+  description="Background, distributed systems expertise, and university teaching evaluations of Thomas Auer."
+  activeRoute="profile"
+>
+  <ProfileBio />
+  <ExpertiseGrid />
+  <TeachingSection />
+</BaseLayout>

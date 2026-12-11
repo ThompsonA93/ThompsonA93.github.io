@@ -1,0 +1,188 @@
+---
+import { fitnessProfile } from '../../data/hobbies';
+---
+
+<section id="sports" class="hobby-block" aria-labelledby="sports-heading">
+  <div class="block-header">
+    <p class="eyebrow">Training &amp; Conditioning</p>
+    <h2 id="sports-heading" class="block-title">Sports &amp; Benchmarks</h2>
+  </div>
+
+  <div class="fitness-grid">
+    <article class="card">
+      <div class="meta-pair">
+        <span class="label">Motivation</span>
+        <span class="value">{fitnessProfile.motivation}</span>
+      </div>
+
+      <div class="meta-pair">
+        <span class="label">Weight Class</span>
+        <span class="value mono">{fitnessProfile.weightClass}</span>
+      </div>
+
+      <div class="meta-pair">
+        <span class="label">Longest Run</span>
+        <span class="value mono">{fitnessProfile.longestRun}</span>
+      </div>
+
+      <div class="activity-group">
+        <span class="label">Activities</span>
+        <ul class="activity-list">
+          {fitnessProfile.activities.map((activity) => (
+            <li class="activity-pill">{activity}</li>
+          ))}
+        </ul>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3 class="sub-heading">Strength Lifts</h3>
+      <dl class="metric-table">
+        {fitnessProfile.maxLifts.map((lift) => (
+          <div class="metric-row">
+            <dt>{lift.label}</dt>
+            <dd class="mono">{lift.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+
+    <article class="card">
+      <h3 class="sub-heading">Running Benchmarks</h3>
+      <dl class="metric-table">
+        {fitnessProfile.fastestRuns.map((run) => (
+          <div class="metric-row">
+            <dt>{run.distance}</dt>
+            <dd class="mono">{run.time}</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+  </div>
+</section>
+
+<style>
+  .hobby-block {
+    margin-bottom: 3rem;
+  }
+
+  .block-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent-light);
+  }
+
+  .block-title {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    letter-spacing: -0.02em;
+  }
+
+  .fitness-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .sub-heading {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text-high);
+  }
+
+  .meta-pair {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .label {
+    font-size: 0.88rem;
+    color: var(--text-medium);
+  }
+
+  .value {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-high);
+    text-align: right;
+  }
+
+  .activity-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .activity-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .activity-pill {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--accent-light);
+    background: var(--accent-soft);
+    border: 1px solid rgba(255, 126, 0, 0.25);
+    border-radius: 6px;
+    padding: 0.2rem 0.55rem;
+  }
+
+  .metric-table {
+    margin: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .metric-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .metric-row dt {
+    font-size: 0.92rem;
+    color: var(--text-medium);
+  }
+
+  .metric-row dd {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--accent-light);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+</style>

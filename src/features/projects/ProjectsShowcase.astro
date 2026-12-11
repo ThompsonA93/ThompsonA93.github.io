@@ -1,0 +1,590 @@
+---
+import type { OrgMetadata, ProjectRepo } from '../../data/projects';
+
+interface Props {
+  repos: ProjectRepo[];
+  sources: OrgMetadata[];
+  warnings?: string[];
+}
+
+const { repos, sources, warnings = [] } = Astro.props;
+const perPage = 5;
+
+const codelabCount = repos.filter((r) => r.isCodelab).length;
+const sourcesWithCounts = sources
+  .map((src) => ({
+    ...src,
+    count: repos.filter((r) => r.source === src.key).length,
+  }))
+  .filter((src) => src.count > 0);
+---
+
+<section class="projects-section" aria-labelledby="projects-heading">
+  <header class="projects-header">
+    <div>
+      <p class="eyebrow">Open Source · Organizations · Codelabs</p>
+      <h1 id="projects-heading" class="page-title">Projects &amp; Engineering Organizations</h1>
+    </div>
+    <p class="projects-count">
+      <span id="repo-count">{repos.length}</span> repositories indexed
+    </p>
+  </header>
+
+  {
+    repos.length === 0 ? (
+      <div class="notice-card" role="status">
+        <p class="notice-title">Repository snapshot unavailable during build</p>
+        <p class="notice-copy">{warnings.join(' · ') || 'No public repositories returned.'}</p>
+        <a
+          href="https://github.com/ThompsonA93"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-link"
+        >
+          Browse profiles &amp; organizations directly on GitHub →
+        </a>
+      </div>
+    ) : (
+      <>
+        <div class="toolbar" role="region" aria-label="Filter and search repositories">
+          <div class="filter-group" role="group" aria-label="Filter by organization or category">
+            <button type="button" class="filter-btn is-active" data-filter="all">
+              All ({repos.length})
+            </button>
+
+            {sourcesWithCounts.map((src) => (
+              <button
+                type="button"
+                class="filter-btn"
+                data-filter={`source:${src.key}`}
+                data-tagline={src.tagline}
+                data-org-url={src.githubUrl}
+                data-org-label={src.label}
+              >
+                {src.label} ({src.count})
+              </button>
+            ))}
+
+            {codelabCount > 0 && (
+              <button type="button" class="filter-btn" data-filter="codelab">
+                Codelabs ({codelabCount})
+              </button>
+            )}
+          </div>
+
+          <label class="search-box">
+            <span class="sr-only">Search repositories by name, org, language, or topic</span>
+            <input
+              id="repo-search"
+              type="search"
+              placeholder="Filter by topic…"
+              autocomplete="off"
+            />
+          </label>
+        </div>
+
+        <aside id="org-context" class="org-context" hidden>
+          <p id="org-context-text" class="org-context__text"></p>
+          <a
+            id="org-context-link"
+            href="https://github.com/ThompsonA93"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="org-context__link"
+          >
+            View on GitHub →
+          </a>
+        </aside>
+
+        <div id="repo-list" class="repo-list" data-per-page={perPage}>
+          {repos.map((repo) => (
+            <article
+              class="repo-card"
+              data-source={repo.source}
+              data-codelab={repo.isCodelab ? 'true' : 'false'}
+              data-search={`${repo.sourceLabel} ${repo.name} ${repo.description} ${repo.language} ${repo.topics.join(' ')}`.toLowerCase()}
+            >
+              <div class="repo-card__top">
+                <div class="repo-card__title-group">
+                  <a
+                    href={repo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="repo-link"
+                  >
+                    {repo.source !== 'personal' ? `${repo.owner} / ${repo.name}` : repo.name}
+                  </a>
+                  <span class:list={['badge', repo.source === 'personal' ? 'badge--personal' : 'badge--org']}>
+                    {repo.sourceLabel}
+                  </span>
+                  {repo.isCodelab && <span class="badge badge--education">Codelab</span>}
+                  {repo.archived && <span class="badge badge--archived">Archived</span>}
+                </div>
+
+                <time class="repo-date" datetime={new Date(repo.pushedTimestamp).toISOString()}>
+                  Updated {repo.pushedAt}
+                </time>
+              </div>
+
+              <p class="repo-description">{repo.description}</p>
+
+              {repo.topics.length > 0 && (
+                <ul class="topic-list" aria-label={`Topics for ${repo.name}`}>
+                  {repo.topics.map((topic) => (
+                    <li class="topic-pill">{topic}</li>
+                  ))}
+                </ul>
+              )}
+
+              <div class="repo-meta">
+                <span>
+                  <strong>Stack:</strong> {repo.language}
+                </span>
+                <span>
+                  <strong>★</strong> {repo.stars}
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <p id="repo-empty" class="empty-state" hidden>
+          No matching repositories found for the current filter.
+        </p>
+
+        <nav id="repo-pagination" class="pagination" aria-label="Repository pages"></nav>
+      </>
+    )
+  }
+</section>
+
+<script>
+  const listEl = document.getElementById('repo-list');
+  const searchInput = document.getElementById('repo-search') as HTMLInputElement | null;
+  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+  const paginationEl = document.getElementById('repo-pagination');
+  const emptyEl = document.getElementById('repo-empty');
+  const countEl = document.getElementById('repo-count');
+  const orgContextEl = document.getElementById('org-context');
+  const orgContextText = document.getElementById('org-context-text');
+  const orgContextLink = document.getElementById('org-context-link') as HTMLAnchorElement | null;
+
+  if (listEl && paginationEl) {
+    const cards = Array.from(listEl.querySelectorAll<HTMLElement>('.repo-card'));
+    const perPage = Number(listEl.dataset.perPage || '5');
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let currentPage = 1;
+
+    const getMatchingCards = () =>
+      cards.filter((card) => {
+        let matchesFilter = true;
+        if (activeFilter === 'codelab') {
+          matchesFilter = card.dataset.codelab === 'true';
+        } else if (activeFilter.startsWith('source:')) {
+          const targetSource = activeFilter.slice('source:'.length);
+          matchesFilter = card.dataset.source === targetSource;
+        }
+
+        const haystack = card.dataset.search || '';
+        const matchesQuery = !searchQuery || haystack.includes(searchQuery);
+        return matchesFilter && matchesQuery;
+      });
+
+    const render = () => {
+      const matching = getMatchingCards();
+      const totalPages = Math.max(1, Math.ceil(matching.length / perPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * perPage;
+      const end = start + perPage;
+      const visibleSet = new Set(matching.slice(start, end));
+
+      for (const card of cards) {
+        card.hidden = !visibleSet.has(card);
+      }
+
+      if (countEl) countEl.textContent = String(matching.length);
+      if (emptyEl) emptyEl.hidden = matching.length > 0;
+
+      paginationEl.replaceChildren();
+      if (matching.length <= perPage) {
+        paginationEl.hidden = true;
+        return;
+      }
+
+      paginationEl.hidden = false;
+
+      const createPageBtn = (label: string, targetPage: number, disabled: boolean, isCurrent = false) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `page-btn${isCurrent ? ' is-active' : ''}`;
+        btn.textContent = label;
+        btn.disabled = disabled;
+        if (isCurrent) btn.setAttribute('aria-current', 'page');
+        btn.addEventListener('click', () => {
+          currentPage = targetPage;
+          render();
+          listEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        return btn;
+      };
+
+      paginationEl.appendChild(createPageBtn('Previous', currentPage - 1, currentPage === 1));
+      for (let p = 1; p <= totalPages; p++) {
+        paginationEl.appendChild(createPageBtn(String(p), p, false, p === currentPage));
+      }
+      paginationEl.appendChild(createPageBtn('Next', currentPage + 1, currentPage === totalPages));
+    };
+
+    for (const btn of filterButtons) {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter || 'all';
+        currentPage = 1;
+
+        for (const b of filterButtons) {
+          b.classList.toggle('is-active', b === btn);
+        }
+
+        const tagline = btn.dataset.tagline;
+        const orgUrl = btn.dataset.orgUrl;
+        const orgLabel = btn.dataset.orgLabel;
+
+        if (orgContextEl && orgContextText && orgContextLink && tagline && orgUrl && orgLabel) {
+          orgContextText.textContent = tagline;
+          orgContextLink.href = orgUrl;
+          orgContextLink.textContent = `Open ${orgLabel} on GitHub →`;
+          orgContextEl.hidden = false;
+        } else if (orgContextEl) {
+          orgContextEl.hidden = true;
+        }
+
+        render();
+      });
+    }
+
+    searchInput?.addEventListener('input', () => {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      currentPage = 1;
+      render();
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .projects-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent-light);
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: clamp(1.7rem, 3.5vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .projects-count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-medium);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .filter-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter-btn {
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-medium);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text-high);
+  }
+
+  .filter-btn.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-light);
+    font-weight: 600;
+  }
+
+  .search-box input {
+    width: min(320px, 100%);
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-high);
+    font-size: 0.9rem;
+  }
+
+  .search-box input::placeholder {
+    color: var(--text-low);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .org-context {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0.9rem 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 126, 0, 0.25);
+    background: var(--accent-soft);
+  }
+
+  .org-context[hidden] {
+    display: none;
+  }
+
+  .org-context__text {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-high);
+  }
+
+  .org-context__link {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent-light);
+    text-decoration: none;
+  }
+
+  .org-context__link:hover {
+    color: var(--accent);
+  }
+
+  .repo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .repo-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.35rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+
+  .repo-card[hidden] {
+    display: none;
+  }
+
+  .repo-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+
+  .repo-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  .repo-card__title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .repo-link {
+    font-size: 1.12rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--text-high);
+  }
+
+  .repo-link:hover {
+    color: var(--accent-light);
+  }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .badge--personal {
+    color: var(--accent-light);
+    background: var(--accent-soft);
+    border-color: rgba(255, 126, 0, 0.28);
+  }
+
+  .badge--org {
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.28);
+  }
+
+  .badge--education {
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.12);
+    border-color: rgba(59, 130, 246, 0.28);
+  }
+
+  .badge--archived {
+    color: var(--text-low);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .repo-date {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-low);
+  }
+
+  .repo-description {
+    margin: 0;
+    color: var(--text-medium);
+    font-size: 0.94rem;
+  }
+
+  .topic-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .topic-pill {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-medium);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    padding: 0.15rem 0.5rem;
+  }
+
+  .repo-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-medium);
+  }
+
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+
+  .page-btn {
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-high);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .page-btn:hover:not(:disabled):not(.is-active) {
+    border-color: var(--border-strong);
+  }
+
+  .page-btn.is-active {
+    background: var(--accent);
+    color: #0b0c0e;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .notice-card,
+  .empty-state {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    color: var(--text-medium);
+  }
+
+  .notice-title {
+    margin: 0 0 0.4rem;
+    font-weight: 700;
+    color: var(--text-high);
+  }
+
+  .notice-copy {
+    margin: 0 0 0.9rem;
+    font-size: 0.92rem;
+  }
+
+  .inline-link {
+    color: var(--accent-light);
+    text-decoration: none;
+    font-weight: 600;
+  }
+</style>

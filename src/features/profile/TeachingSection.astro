@@ -1,0 +1,142 @@
+---
+import { teachingSummary } from '../../data/profile';
+---
+
+<section id="teaching" class="teaching-section" aria-labelledby="teaching-heading">
+  <div class="section-header">
+    <div>
+      <p class="eyebrow">Academic Instruction · {teachingSummary.year}</p>
+      <h2 id="teaching-heading" class="section-title">
+        University Teaching — {teachingSummary.institution}
+      </h2>
+    </div>
+    <p class="scale-note">{teachingSummary.scaleNote}</p>
+  </div>
+
+  <div class="courses-grid">
+    {
+      teachingSummary.courses.map((course) => (
+        <article class="course-card">
+          <div class="course-top">
+            <span class="course-type">{course.type}</span>
+            <span class="rating-badge" title="Student evaluation rating">
+              ★ {course.rating}
+            </span>
+          </div>
+
+          <h3 class="course-title">{course.name}</h3>
+
+          <div class="course-meta">
+            <span>{course.enrolled} enrolled</span>
+            <span>·</span>
+            <span>{course.participationQuote} eval response</span>
+          </div>
+
+          <ul class="highlight-list">
+            {course.highlights.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .teaching-section {
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent-light);
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    letter-spacing: -0.02em;
+  }
+
+  .scale-note {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-low);
+  }
+
+  .courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .course-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .course-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .course-type {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-medium);
+  }
+
+  .rating-badge {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent-light);
+    background: var(--accent-soft);
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+  }
+
+  .course-title {
+    margin: 0;
+    font-size: 1.12rem;
+    line-height: 1.35;
+  }
+
+  .course-meta {
+    display: flex;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-low);
+  }
+
+  .highlight-list {
+    margin: 0.25rem 0 0;
+    padding-left: 1.15rem;
+    color: var(--text-medium);
+    font-size: 0.92rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+</style>

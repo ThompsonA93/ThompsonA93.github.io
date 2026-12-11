@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectsShowcase from '../features/projects/ProjectsShowcase.astro';
+import { getAllProjects } from '../data/projects';
+
+const { repos, sources, warnings } = await getAllProjects('ThompsonA93');
+---
+
+<BaseLayout
+  title="Projects & Organizations | Thomas Auer"
+  description="Personal repositories, collaborative organizations, and codelabs by Thomas Auer."
+  activeRoute="projects"
+>
+  <ProjectsShowcase repos={repos} sources={sources} warnings={warnings} />
+</BaseLayout>

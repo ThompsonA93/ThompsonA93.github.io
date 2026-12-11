@@ -1,0 +1,149 @@
+---
+import type { BookEntry } from '../../data/hobbies';
+
+interface Props {
+  books: BookEntry[];
+}
+
+const { books } = Astro.props;
+---
+
+<section id="reading" class="hobby-block" aria-labelledby="reading-heading">
+  <div class="block-header">
+    <p class="eyebrow">Books &amp; Notes</p>
+    <h2 id="reading-heading" class="block-title">Reading</h2>
+  </div>
+
+  <div class="books-grid">
+    {
+      books.map((book) => (
+        <article class="book-card">
+          <div class="book-card__body">
+            <h3 class="book-title">
+              {book.url ? (
+                <a href={book.url} target="_blank" rel="noopener noreferrer">
+                  {book.title}
+                </a>
+              ) : (
+                book.title
+              )}
+            </h3>
+            <p class="book-author">{book.authors.join(', ')}</p>
+            <p class="book-notes">{book.notes}</p>
+          </div>
+
+          {book.coverUrl && (
+            <img
+              src={book.coverUrl}
+              alt={`${book.title} cover`}
+              class="book-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .hobby-block {
+    margin-bottom: 3rem;
+  }
+
+  .block-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent-light);
+  }
+
+  .block-title {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    letter-spacing: -0.02em;
+  }
+
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .book-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.4rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.15rem;
+    transition: border-color 160ms ease;
+  }
+
+  .book-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .book-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .book-title {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.35;
+    color: var(--accent-light);
+  }
+
+  .book-title a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .book-title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .book-author {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-low);
+  }
+
+  .book-notes {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-medium);
+  }
+
+  .book-cover {
+    flex: 0 0 auto;
+    width: 78px;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    object-fit: cover;
+  }
+
+  @media (max-width: 520px) {
+    .book-card {
+      flex-direction: column-reverse;
+    }
+
+    .book-cover {
+      width: 68px;
+    }
+  }
+</style>
