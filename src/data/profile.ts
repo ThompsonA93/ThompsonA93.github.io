@@ -8,20 +8,29 @@ export interface SkillDomain {
 
 export interface CourseHighlight {
   name: string;
+  term: string;
   type: string;
   enrolled: number;
   rating: string;
+  ratingSubtext?: string;
   participationQuote: string;
   highlights: string[];
+}
+
+export interface VocationalTrack {
+  title: string;
+  level: string;
+  summary: string;
+  topics: string[];
 }
 
 export const skillDomains: SkillDomain[] = [
   {
     id: 'systems-admin',
     title: 'System Administration & Security',
-    tagline: 'Heterogeneous Infrastructure & Virtualization',
+    tagline: 'Heterogeneous Infrastructure · Since 2019',
     summary:
-      'Maintaining and securing Windows and Linux environments across virtualized and containerized infrastructure—prioritizing high availability, hardened security protocols, and proactive diagnostics.',
+      'Maintaining and securing Windows and Linux environments across virtualized and containerized infrastructure since 2019—prioritizing high availability, hardened security protocols, and proactive diagnostics.',
     tools: [
       { name: 'Linux / Bash', url: 'https://www.gnu.org/software/bash/' },
       { name: 'PowerShell', url: 'https://learn.microsoft.com/en-us/powershell/' },
@@ -62,6 +71,20 @@ export const skillDomains: SkillDomain[] = [
     ],
   },
   {
+    id: 'ai-engineering',
+    title: 'AI Engineering & LLM Workflows',
+    tagline: 'Local Inference & Multi-Model Orchestration',
+    summary:
+      'Building developer tooling and agentic coding workflows combining self-hosted local models with hosted API providers—evaluating trade-offs across latency, privacy, and reasoning quality.',
+    tools: [
+      { name: 'Ollama', url: 'https://ollama.com/' },
+      { name: 'OpenCode', url: 'https://opencode.ai/' },
+      { name: 'Local LLMs', url: 'https://ollama.com/library' },
+      { name: 'Multi-Provider APIs', url: '#teaching' },
+      { name: 'Agent Orchestration', url: '/projects/' },
+    ],
+  },
+  {
     id: 'devops',
     title: 'Software Lifecycle & DevOps',
     tagline: 'GitOps, IaC & Observability',
@@ -79,55 +102,95 @@ export const skillDomains: SkillDomain[] = [
   {
     id: 'mentoring',
     title: 'IT Mentoring & Curriculum Development',
-    tagline: 'Structured Knowledge Transfer',
+    tagline: 'University & BFI Instruction · Since 2024',
     summary:
-      'Developing practical, retention-focused curricula—decomposing complex systems visually and guiding apprentices, university cohorts, and engineering teams.',
+      'Designing practical curricula and guiding BFI apprentice cohorts (since 2024) and university students (2025-2027) from core fundamentals to collaborative software engineering.',
     tools: [
+      { name: 'Universität Klagenfurt (2025-2027)', url: '#teaching' },
+      { name: 'BFI Curriculum & Training (Since 2024)', url: '#teaching' },
       { name: 'Live Code Walkthroughs', url: '#teaching' },
-      { name: 'Visual Architecture Diagrams', url: '#teaching' },
-      { name: 'Apprentice & University Cohorts', url: '#teaching' },
     ],
   },
 ];
 
 export const teachingSummary = {
-  institution: 'Universität Klagenfurt',
-  year: '2025',
-  scaleNote: 'Austrian university evaluation scale (1.0 = best, 5.0 = lowest)',
-  courses: [
-    {
-      name: 'Structured & Object-Based Programming with Java',
-      type: 'Practical Course',
-      enrolled: 26,
-      rating: '1.22',
-      participationQuote: '34.6%',
-      highlights: [
-        'Live collaborative coding and real-time debugging driven by student input',
-        'Visual breakdown of recursion, object models, and core mechanics',
-        'Hybrid-friendly support accommodating working students',
-      ],
-    },
-    {
-      name: 'Compiler Construction',
-      type: 'Practical Course',
-      enrolled: 15,
-      rating: '1.60',
-      participationQuote: '47%',
-      highlights: [
-        'Hands-on MicroJava compiler extensions bridging theory to JVM bytecode',
-        'Weekly practical assignments with interactive Q&A and group presentations',
-      ],
-    },
-    {
-      name: 'Software Engineering I',
-      type: 'Practical Course',
-      enrolled: 23,
-      rating: '1.73',
-      participationQuote: '52.2%',
-      highlights: [
-        'Applied testing workflows (including Mockito) and detailed Q&A',
-        'Student-led walkthroughs and iterative feedback on engineering tasks',
-      ],
-    },
-  ] satisfies CourseHighlight[],
+  university: {
+    institution: 'Universität Klagenfurt',
+    period: '2025 - 2027',
+    scaleNote: 'Austrian evaluation scale (1.0 = best, 5.0 = lowest)',
+    courses: [
+      {
+        name: 'Compiler Construction',
+        term: 'Summer 2026',
+        type: 'Practical Course',
+        enrolled: 20,
+        rating: '1.60',
+        participationQuote: '13 / 20 (65%)',
+        highlights: [
+          '92.3% of respondents awarded the highest grade (1); remaining entries left unanswered',
+          'Hands-on MicroJava compiler extensions bridging language theory to JVM bytecode',
+          'Weekly practical assignments, structured lecture notes, and interactive Q&A',
+        ],
+      },
+      {
+        name: 'Software Engineering II',
+        term: 'Summer 2026',
+        type: 'Team Project Course',
+        enrolled: 21,
+        rating: '1.66',
+        participationQuote: '4 / 21 (19%)',
+        highlights: [
+          'Supervised 5-6 person student teams building an Android game end-to-end',
+          'Coordinated split backend and frontend sub-teams collaborating via GitHub workflows',
+          'Mentored architecture decisions, code reviews, and iterative milestone delivery',
+        ],
+      },
+      {
+        name: 'Structured & Object-Based Programming with Java',
+        term: '2025',
+        type: 'Practical Course',
+        enrolled: 26,
+        rating: '1.22',
+        participationQuote: '9 / 26 (34.6%)',
+        highlights: [
+          'Live collaborative coding and real-time debugging driven by student input',
+          'Visual breakdown of recursion, object models, and core mechanics',
+          'Hybrid-friendly support accommodating working students',
+        ],
+      },
+      {
+        name: 'Software Engineering I',
+        term: '2025',
+        type: 'Practical Course',
+        enrolled: 23,
+        rating: '1.73',
+        participationQuote: '12 / 23 (52.2%)',
+        highlights: [
+          'Applied testing workflows (including Mockito) and detailed Q&A',
+          'Student-led walkthroughs and iterative feedback on engineering tasks',
+        ],
+      },
+    ] satisfies CourseHighlight[],
+  },
+  vocational: {
+    institution: 'BFI (Berufsförderungsinstitut)',
+    period: 'Since 2024',
+    cohortLabel: 'Curriculum Design & Apprentice Instruction · Beginner to Advanced',
+    tracks: [
+      {
+        title: 'Databases & Data Engineering',
+        level: 'Beginner → Advanced',
+        summary:
+          'Authored and delivered a progressive database curriculum taking apprentices from relational modeling and SQL fundamentals to indexing, transactions, and query optimization.',
+        topics: ['Curriculum Design', 'Relational Modeling', 'SQL & Query Tuning', 'Transactions & Indexing'],
+      },
+      {
+        title: 'Software Engineering with Java',
+        level: 'Basics → Advanced',
+        summary:
+          'Designed and taught a structured Java track guiding apprentices from core syntax and OOP principles to clean architecture, unit testing, and collaborative team workflows.',
+        topics: ['Curriculum Design', 'OOP & Clean Code', 'Java Ecosystem', 'Testing & Team Projects'],
+      },
+    ] satisfies VocationalTrack[],
+  },
 };

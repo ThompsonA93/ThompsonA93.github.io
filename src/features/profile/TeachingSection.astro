@@ -1,24 +1,28 @@
 ---
 import { teachingSummary } from '../../data/profile';
+
+const { university, vocational } = teachingSummary;
 ---
 
 <section id="teaching" class="teaching-section" aria-labelledby="teaching-heading">
   <div class="section-header">
     <div>
-      <p class="eyebrow">Academic Instruction · {teachingSummary.year}</p>
+      <p class="eyebrow">Academic Instruction · {university.period}</p>
       <h2 id="teaching-heading" class="section-title">
-        University Teaching — {teachingSummary.institution}
+        University Teaching — {university.institution}
       </h2>
     </div>
-    <p class="scale-note">{teachingSummary.scaleNote}</p>
+    <p class="scale-note">{university.scaleNote}</p>
   </div>
 
   <div class="courses-grid">
     {
-      teachingSummary.courses.map((course) => (
+      university.courses.map((course) => (
         <article class="course-card">
           <div class="course-top">
-            <span class="course-type">{course.type}</span>
+            <span class="course-type">
+              {course.term} · {course.type}
+            </span>
             <span class="rating-badge" title="Student evaluation rating">
               ★ {course.rating}
             </span>
@@ -30,6 +34,12 @@ import { teachingSummary } from '../../data/profile';
             <span>{course.enrolled} enrolled</span>
             <span>·</span>
             <span>{course.participationQuote} eval response</span>
+            {course.ratingSubtext && (
+              <>
+                <span>·</span>
+                <span>{course.ratingSubtext}</span>
+              </>
+            )}
           </div>
 
           <ul class="highlight-list">
@@ -40,6 +50,40 @@ import { teachingSummary } from '../../data/profile';
         </article>
       ))
     }
+  </div>
+
+  <div class="vocational-block">
+    <div class="section-header">
+      <div>
+        <p class="eyebrow">Vocational Education &amp; Curriculum Design · {vocational.period}</p>
+        <h3 class="sub-section-title">
+          Apprentice Cohorts — {vocational.institution}
+        </h3>
+      </div>
+      <p class="scale-note">{vocational.cohortLabel}</p>
+    </div>
+
+    <div class="tracks-grid">
+      {
+        vocational.tracks.map((track) => (
+          <article class="course-card">
+            <div class="course-top">
+              <span class="course-type">BFI Curriculum · {vocational.period}</span>
+              <span class="level-badge">{track.level}</span>
+            </div>
+
+            <h4 class="course-title">{track.title}</h4>
+            <p class="track-summary">{track.summary}</p>
+
+            <ul class="topic-list" aria-label={`${track.title} focus areas`}>
+              {track.topics.map((topic) => (
+                <li class="topic-pill">{topic}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
   </div>
 </section>
 
@@ -71,17 +115,30 @@ import { teachingSummary } from '../../data/profile';
     letter-spacing: -0.02em;
   }
 
+  .sub-section-title {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+    letter-spacing: -0.02em;
+  }
+
   .scale-note {
     margin: 0;
     font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     color: var(--text-low);
   }
 
-  .courses-grid {
+  .courses-grid,
+  .tracks-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
     gap: 1.25rem;
+  }
+
+  .vocational-block {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-subtle);
   }
 
   .course-card {
@@ -96,9 +153,10 @@ import { teachingSummary } from '../../data/profile';
 
   .course-top {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem 0.75rem;
   }
 
   .course-type {
@@ -107,9 +165,10 @@ import { teachingSummary } from '../../data/profile';
     color: var(--text-medium);
   }
 
-  .rating-badge {
+  .rating-badge,
+  .level-badge {
     font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-size: 0.76rem;
     font-weight: 700;
     color: var(--accent-light);
     background: var(--accent-soft);
@@ -125,9 +184,10 @@ import { teachingSummary } from '../../data/profile';
 
   .course-meta {
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.45rem;
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--text-low);
   }
 
@@ -138,5 +198,31 @@ import { teachingSummary } from '../../data/profile';
     font-size: 0.92rem;
     display: grid;
     gap: 0.45rem;
+  }
+
+  .track-summary {
+    margin: 0;
+    color: var(--text-medium);
+    font-size: 0.93rem;
+    flex: 1;
+  }
+
+  .topic-list {
+    list-style: none;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .topic-pill {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-high);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 0.2rem 0.55rem;
   }
 </style>

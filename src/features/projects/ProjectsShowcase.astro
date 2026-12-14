@@ -97,55 +97,71 @@ const sourcesWithCounts = sources
         </aside>
 
         <div id="repo-list" class="repo-list" data-per-page={perPage}>
-          {repos.map((repo) => (
-            <article
-              class="repo-card"
-              data-source={repo.source}
-              data-codelab={repo.isCodelab ? 'true' : 'false'}
-              data-search={`${repo.sourceLabel} ${repo.name} ${repo.description} ${repo.language} ${repo.topics.join(' ')}`.toLowerCase()}
-            >
-              <div class="repo-card__top">
-                <div class="repo-card__title-group">
-                  <a
-                    href={repo.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="repo-link"
-                  >
-                    {repo.source !== 'personal' ? `${repo.owner} / ${repo.name}` : repo.name}
-                  </a>
-                  <span class:list={['badge', repo.source === 'personal' ? 'badge--personal' : 'badge--org']}>
-                    {repo.sourceLabel}
-                  </span>
-                  {repo.isCodelab && <span class="badge badge--education">Codelab</span>}
-                  {repo.archived && <span class="badge badge--archived">Archived</span>}
+          {repos.map((repo) => {
+            const langSearchText = repo.languages.map((l) => l.name).join(' ');
+            return (
+              <article
+                class="repo-card"
+                data-source={repo.source}
+                data-codelab={repo.isCodelab ? 'true' : 'false'}
+                data-search={`${repo.sourceLabel} ${repo.name} ${repo.description} ${langSearchText} ${repo.topics.join(' ')}`.toLowerCase()}
+              >
+                <div class="repo-card__top">
+                  <div class="repo-card__title-group">
+                    <a
+                      href={repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="repo-link"
+                    >
+                      {repo.source !== 'personal' ? `${repo.owner} / ${repo.name}` : repo.name}
+                    </a>
+                    <span class:list={['badge', repo.source === 'personal' ? 'badge--personal' : 'badge--org']}>
+                      {repo.sourceLabel}
+                    </span>
+                    {repo.isCodelab && <span class="badge badge--education">Codelab</span>}
+                    {repo.archived && <span class="badge badge--archived">Archived</span>}
+                  </div>
+
+                  <time class="repo-date" datetime={new Date(repo.pushedTimestamp).toISOString()}>
+                    Updated {repo.pushedAt}
+                  </time>
                 </div>
 
-                <time class="repo-date" datetime={new Date(repo.pushedTimestamp).toISOString()}>
-                  Updated {repo.pushedAt}
-                </time>
-              </div>
+                <p class="repo-description">{repo.description}</p>
 
-              <p class="repo-description">{repo.description}</p>
+                {repo.topics.length > 0 && (
+                  <ul class="topic-list" aria-label={`Topics for ${repo.name}`}>
+                    {repo.topics.map((topic) => (
+                      <li class="topic-pill">{topic}</li>
+                    ))}
+                  </ul>
+                )}
 
-              {repo.topics.length > 0 && (
-                <ul class="topic-list" aria-label={`Topics for ${repo.name}`}>
-                  {repo.topics.map((topic) => (
-                    <li class="topic-pill">{topic}</li>
-                  ))}
-                </ul>
-              )}
+                <div class="repo-meta">
+                  <div class="stack-group">
+                    <strong class="stack-label">Stack:</strong>
+                    {repo.languages.length > 0 ? (
+                      <ul class="stack-list" aria-label={`Top languages for ${repo.name}`}>
+                        {repo.languages.map((lang) => (
+                          <li class="stack-pill">
+                            <span>{lang.name}</span>
+                            <span class="stack-pct">{lang.percentage}%</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span class="stack-empty">N/A</span>
+                    )}
+                  </div>
 
-              <div class="repo-meta">
-                <span>
-                  <strong>Stack:</strong> {repo.language}
-                </span>
-                <span>
-                  <strong>★</strong> {repo.stars}
-                </span>
-              </div>
-            </article>
-          ))}
+                  <span class="repo-stars">
+                    <strong>★</strong> {repo.stars}
+                  </span>
+                </div>
+              </article>
+            );
+          })}
         </div>
 
         <p id="repo-empty" class="empty-state" hidden>
@@ -407,6 +423,51 @@ const sourcesWithCounts = sources
     gap: 1rem;
   }
 
+.stack-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .stack-label {
+    color: var(--text-high);
+  }
+
+  .stack-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .stack-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-high);
+    font-size: 0.74rem;
+  }
+
+  .stack-pct {
+    color: var(--accent-light);
+    font-weight: 600;
+  }
+
+  .stack-empty {
+    color: var(--text-low);
+  }
+
+  .repo-stars {
+    margin-left: auto;
+  }
+
   .repo-card {
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
@@ -519,8 +580,9 @@ const sourcesWithCounts = sources
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: center;
     gap: 0.75rem;
-    padding-top: 0.65rem;
+    padding-top: 0.75rem;
     border-top: 1px solid var(--border-subtle);
     font-family: var(--font-mono);
     font-size: 0.8rem;
